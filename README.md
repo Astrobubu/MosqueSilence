@@ -22,6 +22,9 @@
 - Optional low‑priority, persistent status notification
 - Movement‑aware: keeps only the nearest *N* zones active
 - No DND toggling; we warn if Android blocks ringer changes while DND is on
+  
+## Download
+https://github.com/Astrobubu/MosqueSilence/releases/tag/release
 
 ## How It Works
 
@@ -57,6 +60,7 @@ Issues and PRs are welcome. Please describe the change and test on at least one 
 ## License
 
 MIT
+
 
 
 
