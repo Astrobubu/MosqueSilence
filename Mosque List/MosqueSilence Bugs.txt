@@ -1,0 +1,19 @@
+MosqueSilence App
+
+[X] MVP ready 
+
+	Bugs
+		[✓] add pop up screen is white
+		[✓] notification working
+		[x] add pop up in the range part is 150, change it to 100
+		[x] The pop up colors on the buttons are wrong
+		[x] The how it works alignment 
+		[x] Cookie shows up above button in setup 
+
+
+
+	Feature:
+		[x] Email, works but needs coordinates and selection of which one to send 
+		[✓] redesign the whole thing using Claude
+
+	
