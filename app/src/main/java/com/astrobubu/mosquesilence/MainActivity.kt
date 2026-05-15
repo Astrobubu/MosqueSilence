@@ -464,16 +464,6 @@ private fun MosqueSilenceScreen(
                         )
                     }
                     item {
-                        DetectionModePanel(
-                            autoEnabled = autoEnabled,
-                            onOff = { setAutoSilence(false) },
-                            onOn = { setAutoSilence(true) },
-                            onSchedule = {
-                                Toast.makeText(context, "Schedule mode is not set yet", Toast.LENGTH_SHORT).show()
-                            },
-                        )
-                    }
-                    item {
                         HistoryPanel(runtimeState = runtimeState)
                     }
                     item {
@@ -700,15 +690,11 @@ private fun StatusPanel(
 ) {
     val distance = runtimeState.lastDistanceMeters?.roundToInt()?.let { "$it" } ?: "--"
     val mosque = runtimeState.currentMosqueName ?: runtimeState.lastNearestName ?: "No mosque fix yet"
-    val approachText = if (runtimeState.isSilenced) {
-        "Silence mode active. Phone will restore automatically when you leave."
-    } else {
-        "Approaching silence zone. Phone will mute automatically upon entry."
-    }
+    val stateText = if (runtimeState.isSilenced) "Silenced" else if (autoEnabled) "On" else "Paused"
 
     ElevatedCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.elevatedCardColors(containerColor = AppColors.Surface),
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 0.dp),
     ) {
@@ -718,81 +704,83 @@ private fun StatusPanel(
                 modifier = Modifier.fillMaxSize(),
             )
             Column(
-                modifier = Modifier.padding(horizontal = 22.dp, vertical = 18.dp),
-                verticalArrangement = Arrangement.spacedBy(18.dp),
+                modifier = Modifier.padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                Text(
-                    text = "NEAREST MATCH",
-                    color = AppColors.Mint.copy(alpha = 0.78f),
-                    fontSize = 12.sp,
-                    lineHeight = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 0.sp,
-                )
-
-                Text(
-                    text = mosque,
-                    color = AppColors.Ink,
-                    fontSize = 30.sp,
-                    lineHeight = 34.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 0.sp,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Nearest Mosque",
+                            color = AppColors.Ink,
+                            fontSize = 18.sp,
+                            lineHeight = 20.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            letterSpacing = 0.sp,
+                        )
+                        Text(
+                            text = mosque,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = AppColors.Ink,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    Surface(shape = RoundedCornerShape(18.dp), color = AppColors.Field) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(6.dp)
+                                    .clip(CircleShape)
+                                    .background(if (runtimeState.isSilenced) AppColors.Silence else AppColors.Mint),
+                            )
+                            Text(text = stateText, color = AppColors.Ink, fontSize = 11.sp)
+                        }
+                    }
+                }
 
                 Row(
                     verticalAlignment = Alignment.Bottom,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(
                         text = distance,
-                        fontSize = 40.sp,
-                        lineHeight = 42.sp,
+                        fontSize = 34.sp,
+                        lineHeight = 34.sp,
                         letterSpacing = 0.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = AppColors.Distance,
+                        color = AppColors.Mint,
                     )
                     Text(
                         text = "meters away",
-                        color = AppColors.Muted,
-                        fontSize = 17.sp,
-                        lineHeight = 20.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(bottom = 8.dp),
+                        color = AppColors.Ink,
+                        modifier = Modifier.padding(bottom = 4.dp),
                     )
                 }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.Top,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.LocationOn,
-                        contentDescription = null,
-                        tint = AppColors.Muted,
-                        modifier = Modifier
-                            .padding(top = 2.dp)
-                            .size(24.dp),
-                    )
-                    Text(
-                        text = approachText,
-                        color = AppColors.Muted,
-                        fontSize = 15.sp,
-                        lineHeight = 20.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 0.sp,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
+                Text(
+                    text = if (runtimeState.isSilenced) {
+                        "Silence mode is active for this mosque."
+                    } else {
+                        "Phone will mute automatically within 50 m."
+                    },
+                    color = AppColors.Muted,
+                    style = MaterialTheme.typography.bodyLarge,
+                )
 
                 MiniMapPreview(
                     active = autoEnabled,
                     silenced = runtimeState.isSilenced,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(130.dp),
+                        .height(154.dp),
                 )
 
                 if (!setupComplete) {
@@ -865,86 +853,6 @@ private fun MiniMapPreview(
                 color = pulseColor,
                 radius = 6.dp.toPx(),
                 center = Offset(size.width * 0.50f, size.height * 0.52f),
-            )
-        }
-    }
-}
-
-@Composable
-private fun DetectionModePanel(
-    autoEnabled: Boolean,
-    onOff: () -> Unit,
-    onOn: () -> Unit,
-    onSchedule: () -> Unit,
-) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text(
-            text = "DETECTION MODE",
-            color = AppColors.Mint.copy(alpha = 0.78f),
-            fontSize = 12.sp,
-            lineHeight = 14.sp,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 0.sp,
-            modifier = Modifier.padding(start = 10.dp),
-        )
-
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(32.dp),
-            color = AppColors.Field.copy(alpha = 0.55f),
-        ) {
-            Row(
-                modifier = Modifier.padding(6.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                DetectionModeOption(
-                    label = "Off",
-                    selected = !autoEnabled,
-                    modifier = Modifier.weight(1f),
-                    onClick = onOff,
-                )
-                DetectionModeOption(
-                    label = "On",
-                    selected = autoEnabled,
-                    modifier = Modifier.weight(1f),
-                    onClick = onOn,
-                )
-                DetectionModeOption(
-                    label = "Schedule",
-                    selected = false,
-                    modifier = Modifier.weight(1f),
-                    onClick = onSchedule,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun DetectionModeOption(
-    label: String,
-    selected: Boolean,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
-    Surface(
-        onClick = onClick,
-        modifier = modifier.height(52.dp),
-        shape = RoundedCornerShape(28.dp),
-        color = if (selected) AppColors.Mint else Color.Transparent,
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Text(
-                text = label,
-                color = if (selected) AppColors.Ink else AppColors.Muted,
-                fontSize = 16.sp,
-                lineHeight = 18.sp,
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = 0.sp,
             )
         }
     }
@@ -1511,7 +1419,6 @@ private data class AppPalette(
     val orange: Color,
     val lime: Color,
     val mint: Color,
-    val distance: Color,
     val warning: Color,
     val silence: Color,
     val map: Color,
@@ -1528,7 +1435,6 @@ private val LightPalette = AppPalette(
     orange = Color(0xFFC8825C),
     lime = Color(0xFFAEC78A),
     mint = Color(0xFF4D9287),
-    distance = Color(0xFFB56F4F),
     warning = Color(0xFFE9C989),
     silence = Color(0xFFD47466),
     map = Color(0xFFE0DDD3),
@@ -1545,7 +1451,6 @@ private val DarkPalette = AppPalette(
     orange = Color(0xFFC98664),
     lime = Color(0xFF8DAE72),
     mint = Color(0xFF3B8178),
-    distance = Color(0xFFE7D8B6),
     warning = Color(0xFF7A612F),
     silence = Color(0xFFA9574E),
     map = Color(0xFF121719),
@@ -1574,8 +1479,6 @@ private object AppColors {
         @Composable get() = LocalAppPalette.current.lime
     val Mint: Color
         @Composable get() = LocalAppPalette.current.mint
-    val Distance: Color
-        @Composable get() = LocalAppPalette.current.distance
     val Warning: Color
         @Composable get() = LocalAppPalette.current.warning
     val Silence: Color
